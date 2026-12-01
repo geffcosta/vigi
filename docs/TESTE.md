@@ -1,4 +1,4 @@
-# Como testar o VIGI
+# Como testar o Vigi
 
 Roteiro para testar o sistema completo com **um celular Android** (papel do
 idoso) e **um computador ou outro celular** (papel da família).
@@ -6,8 +6,8 @@ idoso) e **um computador ou outro celular** (papel da família).
 ## O que você precisa
 
 - Celular **Android** com chip (para o SMS) e internet.
-- O arquivo **`app-release.apk`** do VIGI.
-- Um navegador (Chrome, Edge ou Safari) para o **VIGI Família**:
+- O arquivo **`app-release.apk`** do Vigi.
+- Um navegador (Chrome, Edge ou Safari) para o **Vigi Família**:
   - endereço publicado no Render (peça ao autor), ou
   - rodando localmente: `flutter run -d chrome -t lib/main_family.dart`.
 - Dois e-mails. Dica com Gmail: `seuemail+idoso@gmail.com` e
@@ -15,62 +15,96 @@ idoso) e **um computador ou outro celular** (papel da família).
 
 ## 1. Instalar o app do idoso
 
-1. Envie o `app-release.apk` para o celular e toque nele.
-2. Se aparecer um aviso, permita **"instalar apps desconhecidos"**.
-3. Abra o app **VIGI** (ícone de escudo com um "check" laranja) e **aceite todas
-   as permissões**: notificações, SMS e localização.
-4. Toque em **Criar conta** e cadastre-se com o e-mail **+idoso**.
-   - Se aparecer "Cadastro criado! Abra o link enviado…", confirme pelo e-mail e
-     depois faça login.
+1. Desinstale versões anteriores do Vigi (se forem assinadas por outra chave).
+2. Envie o `app-release.apk` para o celular e toque nele. Permita **instalar
+   apps desconhecidos** quando o Android pedir.
+3. Abra o **Vigi** e toque em **Criar conta** (e-mail `+idoso`). Confirme pelo
+   e-mail e entre.
+4. Na primeira vez aparece a tela **"Para o Vigi cuidar de você"**, que explica
+   cada permissão antes de o Android perguntar. Toque em **Permitir** em cada
+   cartão (notificações, SMS, localização, alarmes, tela cheia e bateria) e em
+   **Continuar**. Para voltar a ela: aba **Pessoas** → **Ver permissões**.
+5. Se o Android **bloquear o SMS** (app instalado fora da Play Store):
+   **⋮ → Permitir configurações restritas** nos ajustes do app, e permita o SMS
+   de novo. A própria tela mostra esse caminho.
 
-## 2. Cadastrar um contato de emergência
+## 2. Cadastrar uma pessoa de vigília
 
-1. Na tela inicial, toque no ícone de **contatos** (agenda).
-2. Adicione um contato com um número que você consiga ver — pode ser o
-   **próprio número do celular**, para ver o SMS chegar nele mesmo.
-   - Aceita número do Brasil com DDD ou internacional com `+` (ex.: `+351…`).
+Aba **Pessoas** → **Adicionar pessoa** (nome e telefone com DDD, ou número
+internacional com `+`). Use um número que receba SMS (de preferência de outro
+chip). O Vigi só começa a vigiar com ao menos uma pessoa cadastrada.
 
-> O monitoramento só inicia se houver ao menos um contato cadastrado.
+## 3. Vincular a família
 
-## 3. Vincular a família (código VIGI)
-
-1. **No celular:** toque no ícone de **pessoas** (Família). Aparece
-   **"Seu código VIGI"**, por exemplo `K7P-2QX`.
-2. **No VIGI Família (navegador):** crie a conta com o e-mail **+familia**, toque
-   em **"Acompanhar uma pessoa"** e digite o código.
-3. **No celular:** aparece *"… quer acompanhar você"*. Toque em **Permitir**.
+1. **No celular:** aba **Pessoas** → **Convidar a família**. Anote o código de
+   convite (6 letras, ex.: `K7P2QX`).
+2. **No Vigi Família (navegador):** crie a conta (e-mail `+familia`) e toque em
+   **Acompanhar uma pessoa** → código → **Enviar pedido**.
+3. **No celular:** **Ver o pedido** → **Permitir**.
 4. O painel passa a mostrar a pessoa acompanhada.
 
 ## 4. Roteiro de testes
 
-| # | Ação (no celular) | Resultado esperado |
+Para não esperar uma hora, use um intervalo de **1 minuto**: aba **Modos** →
+**Rotina padrão** → diminua o intervalo até **1 min** → **Começar a vigiar**.
+Com 1 minuto, a escada inteira leva 2 minutos:
+
+| Momento | Estado | No celular |
 |---|---|---|
-| 1 | Toque em **Iniciar Rotina padrão** | Contagem regressiva no app; painel mostra **"Está tudo bem"** e o próximo check-in |
-| 2 | Toque em **Estou Bem** | Contagem reinicia; painel atualiza o "Último sinal" |
-| 3 | Segure o **botão de pânico** por 3 s | SMS com link do mapa chega ao contato; tela mostra "SMS enviado para 1 de 1"; painel fica **vermelho** com alarme e botão **"Ver localização do alerta"** |
-| 4 | Toque em **Estou Seguro — Cancelar Alerta** | Painel volta ao normal |
-| 5 | Em **Configurações** (engrenagem), coloque **1 minuto** e inicie; **não responda** | Após 1 min: alarme toca no celular e o painel mostra **"Check-in atrasado"**. Após mais 1 min sem resposta: SMS enviado e o painel mostra **"Não respondeu ao check-in"** |
-| 6 | Repita o teste 5, mas toque em **ESTOU BEM** antes de 1 min de alarme | Nenhum SMS é enviado |
-| 7 | Inicie com 1 minuto e **desligue o celular** (ou ative o modo avião) | Em até ~3 min o **servidor** detecta a falta de resposta e o painel mostra a emergência (sem SMS, pois o celular está desligado) |
-| 8 | Tela **Família** → **Remover** a pessoa que acompanha | Ela some do painel da família |
-| 9 | Adicione o **widget** VIGI na tela inicial do Android e toque em "Estou bem" | O app abre e confirma o check-in |
+| 0:00 | Vigiando | Anel de tempo e o horário do próximo check-in |
+| 1:00 | Sua vez | Tela âmbar "Tudo bem por aí?", som suave, botão **Estou bem** |
+| 1:40 | Última chamada | Alarme e vibração longa; tela cheia mesmo bloqueado |
+| 2:00 | Alerta | Tela vermelha: quem foi avisado e a que horas |
+| 4:00 | (servidor) | Se o celular não avisou, o servidor avisa a família |
+
+No modo Rotina normal (1 h) a tolerância é de 15 minutos: 15:00 chamada, 15:10
+última chamada, 15:15 contatos avisados.
+
+| # | Ação | Resultado esperado |
+|---|---|---|
+| 1 | **Começar a vigiar** | Coruja de olhos abertos, anel e horário; o painel mostra "… está bem." |
+| 2 | Na chamada, toque em **Estou bem** | A coruja pisca ("Que bom") e o ciclo recomeça; o painel mostra "Confirmou às…" |
+| 3 | Deixe o ciclo vencer sem responder | Chamada → última chamada → tela vermelha; **SMS** com endereço e mapa ao contato; o painel mostra "… não respondeu ao check-in." |
+| 4 | **Estou seguro, cancelar o pedido** | O contato recebe um SMS dizendo que está tudo bem; o painel volta ao normal |
+| 5 | **Pedir ajuda** (rodapé) → toque rápido | Nada é enviado: "Toques rápidos não pedem ajuda por engano." |
+| 6 | **Pedir ajuda** → segure o botão por **3 segundos** | Contagem 3, 2, 1 com vibração; SMS ao contato; o painel mostra "… pediu ajuda" e a localização |
+| 7 | Na chamada, toque em **Preciso de mais 10 minutos** | O prazo é estendido uma única vez; na chamada seguinte o botão não aparece |
+| 8 | Use os botões da **notificação** ("Estou bem" / "+10 min") | Mesmo efeito dos botões do app |
+| 9 | Aba **Modos** → **Sono** | Tema noturno (escuro, sem branco puro) e o novo horário antes de confirmar |
+| 10 | Adicione o **widget** Vigi (2x2) e toque nele durante a vigília | O app abre normalmente, sem "página não encontrada" |
+| 11 | Na chamada, toque no widget (todo âmbar, "Estou bem") | O app abre e confirma o check-in |
+| 12 | Ligue o **modo avião** com um ciclo de 1 minuto e deixe vencer | Faixa "Sem internet"; o alarme toca e o SMS ainda sai; o painel atualiza quando a internet voltar |
+| 13 | Com o celular desligado ou sem rede e sem SMS, deixe vencer | Em até ~5 min o **servidor** detecta e o painel mostra a emergência |
+| 14 | Retire uma permissão nos ajustes do Android e volte ao app | Faixa âmbar no topo, dizendo o que falta, com o botão **Permitir** |
+| 15 | Aumente a **fonte do sistema** ao máximo | Nenhum texto cortado; botões principais visíveis |
+| 16 | **Pessoas** → **Ver quem acompanha você** → **Remover** | A pessoa some do painel da família |
 
 ## 5. Problemas comuns
 
 | Sintoma | O que fazer |
 |---|---|
-| App pede **UUID do familiar** | É uma versão antiga. Desinstale e instale o APK mais recente. |
-| SMS não chega | Verifique sinal da operadora e saldo; SMS internacional pode ser bloqueado pela operadora. Confira se a permissão de SMS foi aceita. |
-| "Cadastre ao menos um contato…" ao iniciar | Cadastre um contato de emergência (passo 2). |
-| "Código VIGI não encontrado" | Confira as 6 letras/números na tela Família do celular. |
+| O Android não instala o APK novo por cima | O APK anterior foi assinado com outra chave. Desinstale o antigo e instale o novo. |
+| O Android bloqueia o SMS | **Configurações → Apps → Vigi → ⋮ → Permitir configurações restritas**, e permita o SMS. |
+| SMS não chega | Verifique sinal da operadora e saldo; SMS internacional pode ser bloqueado pela operadora. Confira a permissão em **Pessoas → Ver permissões**. |
+| O botão "Começar a vigiar" pede para escolher uma pessoa | Cadastre uma pessoa de vigília (passo 2). |
+| "Código Vigi não encontrado" | Confira as 6 letras/números em **Pessoas → Convidar a família** no celular. |
 | Painel não atualiza | Recarregue a página com **Ctrl + Shift + R**. |
-| Alarme não toca com o app fechado | Em alguns aparelhos é preciso liberar o VIGI da **economia de bateria** (Configurações → Bateria → VIGI → Sem restrições). |
+| Alarme atrasa ou não toca com o app fechado | Abra **Pessoas → Ver permissões** e permita **Alarmes**, **Alarme em tela cheia** e **Bateria sem restrição**. |
+| A família recebe o alerta enquanto a chamada ainda toca | O banco está sem a migration `20261112000000_state_ladder` (veja a seção 6). |
 
 ## 6. Para quem administra o Supabase
 
 Para criar contas de teste já confirmadas (sem e-mail), use o script
 [`scripts/sql/criar_usuarios_teste.sql`](../scripts/sql/criar_usuarios_teste.sql)
 no **SQL Editor** do Supabase, preenchendo os campos marcados com ✏️.
+
+Depois de atualizar o app para a versão 2.1, aplique a migration da escada de
+estados e publique de novo a função de push:
+
+```bash
+supabase db push
+supabase functions deploy notify-emergency-contacts --use-api
+```
 
 Para verificar a infraestrutura do dead man's switch:
 
